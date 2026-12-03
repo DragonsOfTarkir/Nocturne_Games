@@ -292,7 +292,3 @@ If `raco` is not recognized, confirm that Racket is installed and that its comma
 - **AI feature asks for an API key:** Set `OPENAI_API_KEY` in the same terminal session before launching or restarting the app.
 - **Racket commands are not found:** Install Racket, confirm `racket` and `raco` are on PATH, and open a new terminal.
 - **App does not open in the browser:** Make sure `python app.py` is still running and use `http://127.0.0.1:5000`.
-
-# Security and project limitations
-
-This is a class project intended for local demonstration, not a production deployment. Do not publish API keys or secrets. The app uses a randomly generated session secret unless `FLASK_SECRET_KEY` is configured. Debug mode is off by default; set `FLASK_DEBUG=1` only for local development. Before a public deployment, configure a persistent secure Flask secret key, keep debug mode disabled, review security and privacy controls, and perform full end-to-end tests of the live OpenAI API and Racket bridge. AI recommendations should be checked by a person and should not be treated as guaranteed facts.
