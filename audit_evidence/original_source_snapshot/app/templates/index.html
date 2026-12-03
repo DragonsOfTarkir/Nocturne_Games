@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nocturne Game Companion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar"><div class="moon-logo">☾</div><div><p class="eyebrow">NOCTURNE GAMES PRESENTS</p><h1>Nocturne Game Companion</h1><p class="subtitle">Find your next late-night favorite.</p></div></header>
+<main>
+  <section class="stats">
+    <article><span>Sessions tracked</span><strong>{{ session_count }}</strong></article>
+    <article><span>Total play time</span><strong>{{ total_minutes // 60 }}h {{ total_minutes % 60 }}m</strong></article>
+    <article><span>Games in catalog</span><strong>{{ games|length }}</strong></article>
+  </section>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}<p class="message {{ category }}">{{ message }}</p>{% endfor %}{% endif %}
+  {% endwith %}
+  <section class="panel">
+    <p class="eyebrow">DISCOVERY</p><h2>Find a game</h2>
+    <form method="get" class="filters">
+      <label>Genre<select name="genre"><option value="">Any genre</option>{% for item in ["RPG","Racing","Adventure","Simulation","Puzzle"] %}<option value="{{ item }}" {% if genre == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+      <label>Maximum price ($)<input type="number" name="max_price" min="0" step="0.01" value="{{ max_price }}" required></label>
+      <label>Minimum rating<select name="min_rating">{% for rating in [0,3,3.5,4,4.5] %}<option value="{{ rating }}" {% if min_rating == rating %}selected{% endif %}>{{ rating }}+</option>{% endfor %}</select></label>
+      <button>Find games</button>
+    </form>
+    {% if error %}<p class="message error">{{ error }}</p>{% endif %}
+    <div class="game-grid">
+    {% for game in recommendations %}
+      <article class="game-card"><div class="game-art">{{ game["genre"][:1] }}</div><div><div class="game-title"><h3>{{ game["title"] }}</h3><span>★ {{ "%.1f"|format(game["rating"]) }}</span></div><p class="muted">{{ game["genre"] }} · {{ game["platform"] }}</p><p>{{ game["description"] }}</p><strong class="price">${{ "%.2f"|format(game["price"]) }}</strong></div></article>
+    {% else %}<p class="muted">No games match those filters. Try changing your choices.</p>{% endfor %}
+    </div>
+  </section>
+  <div class="columns">
+    <section class="panel"><p class="eyebrow">YOUR HISTORY</p><h2>Track a session</h2>
+      <form method="post" action="/sessions" class="stack">
+        <label>Game<select name="game_id" required>{% for game in games %}<option value="{{ game.id }}">{{ game.title }}</option>{% endfor %}</select></label>
+        <label>Duration (minutes)<input type="number" name="minutes" min="1" max="1440" required placeholder="e.g. 90"></label>
+        <label>Notes (optional)<textarea name="notes" maxlength="500" rows="2"></textarea></label><button>Save session</button>
+      </form>
+      <h3 class="subhead">Recent sessions</h3>
+      {% for session in sessions[:5] %}<div class="session"><div><strong>{{ session.game_title }}</strong><p class="muted">{{ session.played_on }}</p></div><span>{{ session.minutes }} min</span></div>{% else %}<p class="muted">Your saved sessions will appear here.</p>{% endfor %}
+    </section>
+    <section class="panel"><p class="eyebrow">AI-POWERED DISCOVERY</p><h2>Game Assistant</h2>
+      <p class="muted">Describe the kind of game you want. The AI uses the current catalog to suggest matches and explain its choices.</p>
+      <form method="post" action="/ai-assistant" class="stack"><label>What would you like to play?<textarea name="description" maxlength="1000" rows="5" required placeholder="I'm looking for a story-driven RPG under $30..."></textarea></label><button>Get AI suggestions</button></form>
+      <p class="fine">Requires an OpenAI API key configured in your Terminal. Suggestions are limited to the games in this app's catalog.</p>
+    </section>
+  </div>
+</main><footer>Nocturne Games · Games Worth Staying Up For</footer>
+</body></html>
